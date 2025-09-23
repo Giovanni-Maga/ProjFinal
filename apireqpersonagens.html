@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API de Personagens - TDS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <h1 class="nav-title">API de Personagens</h1>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="Index.html" class="nav-link">HOME</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="json.html" class="nav-link">CARDS</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="apireqpersonagens.html" class="nav-link active">API</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="calc.html" class="nav-link">MATEMÁTICA</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="final.html" class="nav-link">GRUPO</a>
+                    </li>
+                </ul>
+                <div class="hamburger">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="main-content">
+        <section class="characters-section">
+            <div class="container">
+                <h2>Santuario de Personagens</h2>
+                <div class="search-container">
+                    <input type="text" id="searchInput" placeholder="Buscar personagem..." class="search-input">
+                    <button onclick="buscarPersonagens()" class="btn-search">Buscar</button>
+                    <button onclick="carregarPersonagens()" class="btn-load">Carregar Todos</button>
+                </div>
+                
+                <div class="loading" id="loading" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Carregando personagens...</p>
+                </div>
+
+                <div class="characters-grid" id="charactersGrid">
+                    <!-- Os personagens serão carregados via JavaScript -->
+                </div>
+
+                <div class="error-message" id="errorMessage" style="display: none;">
+                    <p>Erro ao carregar personagens. Tente novamente.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 Trabalho Final TDS. Todos os direitos reservados.</p>
+    </footer>
+
+    <script>
+        // Função para carregar personagens da API
+        async function carregarPersonagens() {
+            const loading = document.getElementById('loading');
+            const charactersGrid = document.getElementById('charactersGrid');
+            const errorMessage = document.getElementById('errorMessage');
+            
+            loading.style.display = 'block';
+            errorMessage.style.display = 'none';
+            charactersGrid.innerHTML = '';
+
+            try {
+                // Usando a API do Rick and Morty como exemplo
+                const response = await fetch('https://rickandmortyapi.com/api/character');
+                const data = await response.json();
+                
+                if (data.results) {
+                    exibirPersonagens(data.results);
+                } else {
+                    throw new Error('Dados não encontrados');
+                }
+            } catch (error) {
+                console.error('Erro ao carregar personagens:', error);
+                errorMessage.style.display = 'block';
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        // Função para buscar personagens específicos
+        async function buscarPersonagens() {
+            const searchInput = document.getElementById('searchInput');
+            const query = searchInput.value.trim();
+            
+            if (!query) {
+                carregarPersonagens();
+                return;
+            }
+
+            const loading = document.getElementById('loading');
+            const charactersGrid = document.getElementById('charactersGrid');
+            const errorMessage = document.getElementById('errorMessage');
+            
+            loading.style.display = 'block';
+            errorMessage.style.display = 'none';
+            charactersGrid.innerHTML = '';
+
+            try {
+                const response = await fetch(`https://rickandmortyapi.com/api/character/?name=${encodeURIComponent(query)}`);
+                const data = await response.json();
+                
+                if (data.results && data.results.length > 0) {
+                    exibirPersonagens(data.results);
+                } else {
+                    charactersGrid.innerHTML = '<p class="no-results">Nenhum personagem encontrado.</p>';
+                }
+            } catch (error) {
+                console.error('Erro ao buscar personagens:', error);
+                errorMessage.style.display = 'block';
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        // Função para exibir personagens na tela
+        function exibirPersonagens(personagens) {
+            const charactersGrid = document.getElementById('charactersGrid');
+            
+            personagens.forEach(personagem => {
+                const card = document.createElement('div');
+                card.className = 'character-card';
+                card.innerHTML = `
+                    <div class="character-image">
+                        <img src="${personagem.image}" alt="${personagem.name}" loading="lazy">
+                        <div class="character-status ${personagem.status.toLowerCase()}">${personagem.status}</div>
+                    </div>
+                    <div class="character-info">
+                        <h3 class="character-name">${personagem.name}</h3>
+                        <p class="character-species">${personagem.species}</p>
+                        <p class="character-gender">${personagem.gender}</p>
+                        <p class="character-origin">Origem: ${personagem.origin.name}</p>
+                        <p class="character-location">Localização: ${personagem.location.name}</p>
+                    </div>
+                `;
+                charactersGrid.appendChild(card);
+            });
+        }
+
+        // Carregar personagens quando a página carregar
+        document.addEventListener('DOMContentLoaded', carregarPersonagens);
+
+        // Permitir busca com Enter
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                buscarPersonagens();
+            }
+        });
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>

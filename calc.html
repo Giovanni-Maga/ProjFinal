@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Matemática - TDS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <h1 class="nav-title">Calculadora</h1>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="Index.html" class="nav-link">HOME</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="json.html" class="nav-link">CARDS</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="apireqpersonagens.html" class="nav-link">API</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="calc.html" class="nav-link active">MATEMÁTICA</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="final.html" class="nav-link">GRUPO</a>
+                    </li>
+                </ul>
+                <div class="hamburger">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="main-content">
+        <section class="calculator-section">
+            <div class="container">
+                <h2>Calculadora Matemática</h2>
+                <div class="calculator-container">
+                    <div class="calculator">
+                        <div class="calculator-display">
+                            <input type="text" id="display" readonly value="0">
+                        </div>
+                        <div class="calculator-buttons">
+                            <button class="btn btn-clear" onclick="clearDisplay()">C</button>
+                            <button class="btn btn-clear" onclick="clearEntry()">CE</button>
+                            <button class="btn btn-operator" onclick="deleteLast()">⌫</button>
+                            <button class="btn btn-operator" onclick="appendToDisplay('/')">÷</button>
+                            
+                            <button class="btn btn-number" onclick="appendToDisplay('7')">7</button>
+                            <button class="btn btn-number" onclick="appendToDisplay('8')">8</button>
+                            <button class="btn btn-number" onclick="appendToDisplay('9')">9</button>
+                            <button class="btn btn-operator" onclick="appendToDisplay('*')">×</button>
+                            
+                            <button class="btn btn-number" onclick="appendToDisplay('4')">4</button>
+                            <button class="btn btn-number" onclick="appendToDisplay('5')">5</button>
+                            <button class="btn btn-number" onclick="appendToDisplay('6')">6</button>
+                            <button class="btn btn-operator" onclick="appendToDisplay('-')">-</button>
+                            
+                            <button class="btn btn-number" onclick="appendToDisplay('1')">1</button>
+                            <button class="btn btn-number" onclick="appendToDisplay('2')">2</button>
+                            <button class="btn btn-number" onclick="appendToDisplay('3')">3</button>
+                            <button class="btn btn-operator" onclick="appendToDisplay('+')">+</button>
+                            
+                            <button class="btn btn-number btn-zero" onclick="appendToDisplay('0')">0</button>
+                            <button class="btn btn-number" onclick="appendToDisplay('.')">.</button>
+                            <button class="btn btn-equals" onclick="calculate()">=</button>
+                        </div>
+                    </div>
+                    
+                    <div class="calculator-history">
+                        <h3>Histórico de Cálculos</h3>
+                        <div id="historyList" class="history-list">
+                            <!-- Histórico será adicionado aqui -->
+                        </div>
+                        <button class="btn btn-clear-history" onclick="clearHistory()">Limpar Histórico</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 Trabalho Final TDS. Todos os direitos reservados.</p>
+    </footer>
+
+    <script>
+        let currentInput = '';
+        let operator = '';
+        let previousInput = '';
+        let calculationHistory = [];
+
+        // Função para adicionar números e operadores ao display
+        function appendToDisplay(value) {
+            const display = document.getElementById('display');
+            
+            if (value === '.' && currentInput.includes('.')) {
+                return; // Não permite múltiplos pontos decimais
+            }
+            
+            if (['+', '-', '*', '/'].includes(value)) {
+                if (currentInput === '' && previousInput === '') {
+                    return; // Não permite operador como primeiro caractere
+                }
+                
+                if (currentInput !== '' && previousInput !== '' && operator !== '') {
+                    calculate(); // Calcula automaticamente se já há uma operação pendente
+                }
+                
+                if (currentInput !== '') {
+                    previousInput = currentInput;
+                    currentInput = '';
+                }
+                operator = value;
+            } else {
+                if (currentInput === '0' && value !== '.') {
+                    currentInput = value;
+                } else {
+                    currentInput += value;
+                }
+            }
+            
+            updateDisplay();
+        }
+
+        // Função para atualizar o display
+        function updateDisplay() {
+            const display = document.getElementById('display');
+            if (currentInput === '' && previousInput !== '') {
+                display.value = previousInput + ' ' + operator;
+            } else {
+                display.value = currentInput || '0';
+            }
+        }
+
+        // Função para calcular o resultado
+        function calculate() {
+            if (previousInput === '' || currentInput === '' || operator === '') {
+                return;
+            }
+
+            const prev = parseFloat(previousInput);
+            const current = parseFloat(currentInput);
+            let result;
+
+            switch (operator) {
+                case '+':
+                    result = prev + current;
+                    break;
+                case '-':
+                    result = prev - current;
+                    break;
+                case '*':
+                    result = prev * current;
+                    break;
+                case '/':
+                    if (current === 0) {
+                        alert('Erro: Divisão por zero!');
+                        return;
+                    }
+                    result = prev / current;
+                    break;
+                default:
+                    return;
+            }
+
+            // Adicionar ao histórico
+            const calculation = `${previousInput} ${operator} ${currentInput} = ${result}`;
+            calculationHistory.unshift(calculation);
+            addToHistory(calculation);
+
+            // Atualizar display com resultado
+            currentInput = result.toString();
+            previousInput = '';
+            operator = '';
+            updateDisplay();
+        }
+
+        // Função para limpar o display
+        function clearDisplay() {
+            currentInput = '';
+            previousInput = '';
+            operator = '';
+            updateDisplay();
+        }
+
+        // Função para limpar entrada atual
+        function clearEntry() {
+            currentInput = '';
+            updateDisplay();
+        }
+
+        // Função para deletar último caractere
+        function deleteLast() {
+            if (currentInput.length > 0) {
+                currentInput = currentInput.slice(0, -1);
+                updateDisplay();
+            }
+        }
+
+        // Função para adicionar cálculo ao histórico
+        function addToHistory(calculation) {
+            const historyList = document.getElementById('historyList');
+            const historyItem = document.createElement('div');
+            historyItem.className = 'history-item';
+            historyItem.textContent = calculation;
+            historyList.insertBefore(historyItem, historyList.firstChild);
+
+            // Limitar histórico a 10 itens
+            while (historyList.children.length > 10) {
+                historyList.removeChild(historyList.lastChild);
+            }
+        }
+
+        // Função para limpar histórico
+        function clearHistory() {
+            calculationHistory = [];
+            document.getElementById('historyList').innerHTML = '';
+        }
+
+        // Suporte a teclado
+        document.addEventListener('keydown', function(event) {
+            const key = event.key;
+            
+            if (key >= '0' && key <= '9' || key === '.') {
+                appendToDisplay(key);
+            } else if (['+', '-', '*', '/'].includes(key)) {
+                appendToDisplay(key);
+            } else if (key === 'Enter' || key === '=') {
+                event.preventDefault();
+                calculate();
+            } else if (key === 'Escape' || key === 'c' || key === 'C') {
+                clearDisplay();
+            } else if (key === 'Backspace') {
+                deleteLast();
+            }
+        });
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>
